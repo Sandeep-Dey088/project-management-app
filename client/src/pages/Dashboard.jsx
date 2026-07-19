@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { useTheme } from '../context/ThemeContext';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 import {
@@ -30,6 +31,7 @@ import {
 const Dashboard = () => {
   const { activeWorkspace } = useWorkspace();
   const { isDark } = useTheme();
+  const navigate = useNavigate();
   
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -223,7 +225,10 @@ const Dashboard = () => {
                 <FolderKanban className="w-4 h-4 text-indigo-400" />
                 <h3 className="text-xs font-bold text-slate-400 tracking-wide uppercase">Active Projects</h3>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-500 cursor-pointer" />
+              <ArrowRight 
+                className="w-4 h-4 text-slate-500 cursor-pointer hover:text-indigo-400 transition-colors" 
+                onClick={() => navigate('/board')}
+              />
             </div>
 
             <div className="space-y-4">
@@ -231,7 +236,11 @@ const Dashboard = () => {
                 <p className="text-xs text-slate-500 text-center py-10">No active projects created.</p>
               ) : (
                 activeProjects.map((proj) => (
-                  <div key={proj._id} className="space-y-1.5">
+                  <div 
+                    key={proj._id} 
+                    className="space-y-1.5 cursor-pointer hover:bg-indigo-500/5 p-2 rounded-xl border border-transparent hover:border-indigo-500/10 transition-all"
+                    onClick={() => navigate('/board', { state: { projectId: proj._id } })}
+                  >
                     <div className="flex items-center justify-between text-xs font-medium">
                       <span className="text-slate-200 truncate max-w-[150px]">{proj.name}</span>
                       <span className="text-indigo-400 font-semibold text-[10px]">{proj.progress}%</span>

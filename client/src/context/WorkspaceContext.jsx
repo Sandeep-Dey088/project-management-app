@@ -322,6 +322,8 @@ export const WorkspaceProvider = ({ children }) => {
         fetchNotifications,
         markNotificationRead,
         markAllNotificationsRead,
+        setProjects,
+        setTasks,
       }}
     >
       {children}

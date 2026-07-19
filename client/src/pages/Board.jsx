@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -39,12 +40,13 @@ const COLUMNS = [
 
 const Board = () => {
   const { user } = useAuth();
-  const { activeWorkspace, projects, tasks } = useWorkspace();
+  const { activeWorkspace, projects, tasks, setTasks } = useWorkspace();
   const { isDark } = useTheme();
   const { showSuccess, showError } = useNotification();
+  const location = useLocation();
 
   // Kanban and Filters State
-  const [selectedProjectId, setSelectedProjectId] = useState('all');
+  const [selectedProjectId, setSelectedProjectId] = useState(location.state?.projectId || 'all');
   const [selectedAssigneeId, setSelectedAssigneeId] = useState('all');
   const [selectedPriority, setSelectedPriority] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,10 +65,21 @@ const Board = () => {
   // AI Suggestion State
   const [aiSuggesting, setAiSuggesting] = useState(false);
 
-  // Set default project ID once loaded
+  // Sync state if navigation location.state changes
   useEffect(() => {
-    if (projects.length > 0 && !newProjectId) {
-      setNewProjectId(projects[0]._id);
+    if (location.state?.projectId) {
+      setSelectedProjectId(location.state.projectId);
+    }
+  }, [location.state]);
+
+  // Set default project ID once loaded / changed
+  useEffect(() => {
+    if (projects.length > 0) {
+      if (!newProjectId || !projects.some(p => p._id === newProjectId)) {
+        setNewProjectId(projects[0]._id);
+      }
+    } else {
+      setNewProjectId('');
     }
   }, [projects, newProjectId]);
 
@@ -139,7 +152,11 @@ const Board = () => {
   // Submit new task details
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    if (!newTitle.trim() || !newProjectId) return;
+    if (!newTitle.trim()) return;
+    if (!newProjectId) {
+      showError('Please select a project first.');
+      return;
+    }
 
     try {
       const res = await api.post('/tasks', {
@@ -154,6 +171,12 @@ const Board = () => {
 
       if (res.data.success) {
         showSuccess('Task created successfully!');
+        if (res.data.task) {
+          setTasks(prev => {
+            if (prev.some(t => t._id === res.data.task._id)) return prev;
+            return [...prev, res.data.task];
+          });
+        }
         setIsCreateOpen(false);
         setNewTitle('');
         setNewAssignees([]);
@@ -240,7 +263,18 @@ const Board = () => {
 
         {/* Task Creation Modal trigger */}
         <button
-          onClick={() => setIsCreateOpen(true)}
+          onClick={() => {
+            if (projects.length === 0) {
+              showError('You must create a project first before creating a task.');
+              return;
+            }
+            if (selectedProjectId !== 'all') {
+              setNewProjectId(selectedProjectId);
+            } else if (projects.length > 0 && (!newProjectId || !projects.some(p => p._id === newProjectId))) {
+              setNewProjectId(projects[0]._id);
+            }
+            setIsCreateOpen(true);
+          }}
           className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-98 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-indigo-500/10 cursor-pointer"
         >
           <Plus className="w-4 h-4" />

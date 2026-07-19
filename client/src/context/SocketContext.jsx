@@ -24,8 +24,9 @@ export const SocketProvider = ({ children }) => {
       return;
     }
 
-    // Initialize socket connection using standard path
-    const socketInstance = io('/', {
+    // Initialize socket connection using backend API URL in production or standard path in dev
+    const socketUrl = import.meta.env.VITE_API_URL || '';
+    const socketInstance = io(socketUrl, {
       auth: {
         token: document.cookie.split('; ').find(row => row.startsWith('token='))?.split('=')[1] || '',
       },

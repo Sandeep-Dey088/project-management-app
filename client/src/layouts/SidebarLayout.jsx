@@ -43,6 +43,7 @@ const SidebarLayout = () => {
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
+    setProjects,
   } = useWorkspace();
   const { onlineUsers, typingUsers, startTyping, stopTyping, isUserOnline } = useSocket();
   const { theme, toggleTheme, isDark } = useTheme();
@@ -262,6 +263,12 @@ const SidebarLayout = () => {
 
       if (res.data.success) {
         showSuccess(`Project "${newProjName}" created!`);
+        if (res.data.project) {
+          setProjects(prev => {
+            if (prev.some(p => p._id === res.data.project._id)) return prev;
+            return [res.data.project, ...prev];
+          });
+        }
         setIsCreateProjectOpen(false);
         setNewProjName('');
         setNewProjDesc('');
@@ -443,7 +450,8 @@ const SidebarLayout = () => {
                     projects.map((project) => (
                       <div
                         key={project._id}
-                        className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/30 text-xs font-medium text-slate-400 hover:text-slate-200"
+                        onClick={() => navigate('/board', { state: { projectId: project._id } })}
+                        className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/30 text-xs font-medium text-slate-400 hover:text-slate-200 cursor-pointer"
                       >
                         <div className="flex items-center gap-2 truncate">
                           <Hash className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
