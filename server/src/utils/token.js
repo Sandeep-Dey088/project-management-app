@@ -7,10 +7,10 @@ export const sendTokenResponse = (user, statusCode, res) => {
   });
 
   const cookieOptions = {
-    expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', // Allow cookie sharing in standard client requests
+  expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  httpOnly: true,
+  secure: true,
+  sameSite: 'none',
   };
 
   // Remove password from output
